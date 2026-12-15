@@ -663,9 +663,9 @@ export const ProductPage = () => {
           )}
           <div className="font-bold text-slate-900 mt-1">
             {isInvalidCombination ? (
-              <span className="text-sm text-slate-400 font-bold">{t('product.unavailable', 'Unavailable')}</span>
+              <span key="sticky-invalid" className="text-sm text-slate-400 font-bold">{t('product.unavailable', 'Unavailable')}</span>
             ) : currentVariation ? (
-              <div className="flex items-baseline gap-2">
+              <div key={`sticky-var-${currentVariation.id}`} className="flex items-baseline gap-2">
                 <span className="text-lg">${currentVariation.price}</span>
                 {currentVariation.regular_price && currentVariation.regular_price !== currentVariation.price && (
                   <span className="text-xs text-slate-400 line-through font-bold">${currentVariation.regular_price}</span>
@@ -673,11 +673,12 @@ export const ProductPage = () => {
               </div>
             ) : typeof product.price_html === 'string' ? (
               <div 
+                key="sticky-html"
                 className="woo-price text-lg"
                 dangerouslySetInnerHTML={{ __html: product.price_html.replace(/Price range/gi, '').replace(/가격 범위/g, '').replace(/范[围|圍][^<]*/g, '').replace(/价格[^<]*/g, '') }} 
               />
             ) : (
-              <div className="flex items-baseline gap-2">
+              <div key="sticky-default" className="flex items-baseline gap-2">
                 <span className="text-lg">${product.price}</span>
                 {product.regular_price !== product.price && (
                   <span className="text-xs text-slate-400 line-through font-bold">${product.regular_price}</span>
@@ -767,34 +768,35 @@ export const ProductPage = () => {
 
           <div className="mb-8 font-black text-slate-900 flex items-center">
             {isInvalidCombination ? (
-              <div className="flex flex-col">
+              <div key="price-invalid" className="flex flex-col">
                 <span className="text-3xl text-slate-400 font-bold">{t('product.unavailable', 'Unavailable')}</span>
                 <span className="text-sm text-amber-600 font-medium mt-1.5 flex items-center gap-1.5 bg-amber-50 px-3 py-1.5 rounded-lg border border-amber-200">
                   <svg className="w-4 h-4 shrink-0 text-amber-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
                   </svg>
-                  {t('product.combination_unavailable', 'This combination is unavailable. Please choose another option.')}
+                  <span>{t('product.combination_unavailable', 'This combination is unavailable. Please choose another option.')}</span>
                 </span>
               </div>
             ) : currentVariation ? (
-              <>
+              <div key={`price-var-${currentVariation.id}`} className="flex items-baseline">
                 <span className="text-4xl">${currentVariation.price}</span>
                 {currentVariation.regular_price && currentVariation.regular_price !== currentVariation.price && (
                   <span className="text-lg text-slate-400 line-through font-bold ml-3">${currentVariation.regular_price}</span>
                 )}
-              </>
+              </div>
             ) : typeof product.price_html === 'string' ? (
               <div 
+                key="price-html"
                 className="woo-price text-4xl"
                 dangerouslySetInnerHTML={{ __html: product.price_html.replace(/Price range/gi, '').replace(/가격 범위/g, '').replace(/范[围|圍][^<]*/g, '').replace(/价格[^<]*/g, '') }} 
               />
             ) : (
-              <>
+              <div key="price-default" className="flex items-baseline">
                 <span className="text-4xl">${product.price}</span>
                 {product.regular_price !== product.price && (
                   <span className="text-lg text-slate-400 line-through font-bold ml-3">${product.regular_price}</span>
                 )}
-              </>
+              </div>
             )}
           </div>
 
@@ -827,10 +829,11 @@ export const ProductPage = () => {
                         return (
                           <>
                             <label className="text-sm font-semibold text-slate-900">
-                              {attr.name}: {selVal ? (
-                                <span className="font-normal text-slate-600 ml-1">{getOptionLabel(selVal)}</span>
+                              <span>{attr.name}:</span>{' '}
+                              {selVal ? (
+                                <span key="sel-val" className="font-normal text-slate-600 ml-1">{getOptionLabel(selVal)}</span>
                               ) : (
-                                <span className="text-xs font-normal text-amber-600 ml-1">({t('product.select_options', 'Select Options')})</span>
+                                <span key="sel-placeholder" className="text-xs font-normal text-amber-600 ml-1">({t('product.select_options', 'Select Options')})</span>
                               )}
                             </label>
                             {selVal && (
@@ -910,15 +913,15 @@ export const ProductPage = () => {
                 }`}
               >
                 {isAdded ? (
-                  <>
+                  <span key="btn-added" className="inline-flex items-center gap-2">
                     <Check size={20} className="stroke-[3]" />
                     <span>{t('cart.added', 'Added to Cart')}</span>
-                  </>
+                  </span>
                 ) : (
-                  <>
+                  <span key="btn-default" className="inline-flex items-center gap-2">
                     <ShoppingCart size={20} />
                     <span>{getAddToCartText()}</span>
-                  </>
+                  </span>
                 )}
               </button>
             </div>
@@ -980,9 +983,9 @@ export const ProductPage = () => {
             <span className="text-xs text-slate-500 font-medium truncate">{decodeHtmlEntities(product.name)}</span>
             <span className="text-lg font-bold text-slate-900">
               {isInvalidCombination ? (
-                <span className="text-sm text-slate-400 font-medium">{t('product.unavailable', 'Unavailable')}</span>
+                <span key="bottom-invalid" className="text-sm text-slate-400 font-medium">{t('product.unavailable', 'Unavailable')}</span>
               ) : (
-                `$${currentPrice || ''}`
+                <span key="bottom-price">{`$${currentPrice || ''}`}</span>
               )}
             </span>
           </div>
@@ -1014,7 +1017,11 @@ export const ProductPage = () => {
                   : 'bg-brand-primary text-white'
             }`}
           >
-            {isAdded ? t('cart.added', 'Added to Cart') : getAddToCartText()}
+            {isAdded ? (
+              <span key="sticky-btn-added">{t('cart.added', 'Added to Cart')}</span>
+            ) : (
+              <span key="sticky-btn-default">{getAddToCartText()}</span>
+            )}
           </button>
         </div>
       </div>

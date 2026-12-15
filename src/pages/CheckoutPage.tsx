@@ -653,14 +653,20 @@ groups[itemShippingClass].subtotal += itemSubtotal;
                           )}
                         </div>
                         <div className="font-bold text-slate-900">
-                           {method.settings?.cost?.value ? `$${parseFloat(method.settings.cost.value).toFixed(2)}` : 'Free'}
+                           {method.settings?.cost?.value ? (
+                             <span key="cost-val">{`$${parseFloat(method.settings.cost.value).toFixed(2)}`}</span>
+                           ) : (
+                             <span key="cost-free">Free</span>
+                           )}
                         </div>
                       </label>
                     ))}
                   </div>
                 ) : (
                   <div className="text-slate-500 italic text-sm">
-                    {billing.country ? (shippingError ? `Error: ${shippingError}` : 'No shipping options available for the selected address.') : 'Please enter a valid address to view shipping options.'}
+                    <span key={billing.country ? (shippingError ? 'ship-err' : 'ship-none') : 'ship-addr'}>
+                      {billing.country ? (shippingError ? `Error: ${shippingError}` : 'No shipping options available for the selected address.') : 'Please enter a valid address to view shipping options.'}
+                    </span>
                   </div>
                 )}
               </div>
@@ -687,7 +693,11 @@ groups[itemShippingClass].subtotal += itemSubtotal;
                   disabled={applyingCoupon || !couponCode.trim()}
                   className="bg-slate-900 text-white px-4 py-2 rounded-lg font-bold text-sm hover:bg-slate-800 disabled:opacity-50 transition-colors shrink-0 flex items-center justify-center gap-2"
                 >
-                  {applyingCoupon ? <Loader2 size={16} className="animate-spin" /> : 'Apply'}
+                  {applyingCoupon ? (
+                    <Loader2 key="coupon-loading" size={16} className="animate-spin" />
+                  ) : (
+                    <span key="coupon-apply">Apply</span>
+                  )}
                 </button>
               </div>
               {couponError && <p className="text-red-500 text-xs mt-2 font-medium">{couponError}</p>}
@@ -701,13 +711,15 @@ groups[itemShippingClass].subtotal += itemSubtotal;
               className="w-full bg-brand-primary text-white font-bold text-lg py-4 rounded-lg shadow-[0_4px_14px_0_rgba(37,99,235,0.39)] hover:shadow-[0_6px_20px_rgba(37,99,235,0.23)] hover:-translate-y-0.5 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-3"
             >
               {loading ? (
-                <>
+                <span key="order-loading" className="inline-flex items-center gap-3">
                   <Loader2 size={24} className="animate-spin" />
-                  Processing...
-                </>
+                  <span>Processing...</span>
+                </span>
               ) : shippingMethods.length === 0 ? (
-                'Shipping Not Available'
-              ) : `Create order ($${(parseFloat(String(cart.totals?.total_price || '0').replace(/[^0-9.]/g, '') || '0') + (selectedShippingMethod?.settings?.cost?.value ? parseFloat(selectedShippingMethod.settings.cost.value) : 0)).toFixed(2)})`}
+                <span key="order-no-ship">Shipping Not Available</span>
+              ) : (
+                <span key="order-submit">{`Create order ($${(parseFloat(String(cart.totals?.total_price || '0').replace(/[^0-9.]/g, '') || '0') + (selectedShippingMethod?.settings?.cost?.value ? parseFloat(selectedShippingMethod.settings.cost.value) : 0)).toFixed(2)})`}</span>
+              )}
             </button>
           </div>
         </div>
